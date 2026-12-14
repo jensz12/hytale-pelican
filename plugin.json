@@ -1,0 +1,18 @@
+{
+    "id": "hytale-curseforge",
+    "name": "Hytale Mod Browser",
+    "author": "jensz12",
+    "version": "1.0.2",
+    "description": "Browse, install, update and remove Hytale mods from CurseForge",
+    "category": "plugin",
+    "url": "https://github.com/jensz12/hytale-pelican",
+    "update_url": null,
+    "namespace": "Jensz12\\HytaleCurseForge",
+    "class": "HytaleCurseForgePlugin",
+    "panels": [
+        "server"
+    ],
+    "panel_version": null,
+    "api_version": 1,
+    "composer_packages": null
+}

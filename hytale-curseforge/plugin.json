@@ -2,7 +2,7 @@
     "id": "hytale-curseforge",
     "name": "Hytale CurseForge",
     "author": "jensz12",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Browse, install, update and remove Hytale mods from CurseForge",
     "category": "plugin",
     "url": "https://github.com/jensz12/hytale-pelican",

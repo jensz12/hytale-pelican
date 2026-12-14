@@ -130,6 +130,7 @@ class BrowseModsPage extends Page implements HasTable
                     ->options(fn () => $this->curseForge()->getCategories())
                     ->searchable(),
             ], FiltersLayout::AboveContent)
+            ->deferFilters(false)
             ->filtersFormColumns(2)
             ->recordUrl(null)
             ->recordActions([

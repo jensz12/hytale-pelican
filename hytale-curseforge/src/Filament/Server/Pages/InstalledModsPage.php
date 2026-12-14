@@ -125,6 +125,7 @@ class InstalledModsPage extends Page implements HasTable
                         'unknown' => trans('hytale-curseforge::strings.page.not_on_curseforge'),
                     ]),
             ])
+            ->deferFilters(false)
             ->recordUrl(null)
             ->recordActions([
                 $this->makeDetailsAction(fn (array $record) => $record['mod']),

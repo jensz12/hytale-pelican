@@ -6,7 +6,7 @@
     "description": "Browse, install, update and remove Hytale mods from CurseForge",
     "category": "plugin",
     "url": "https://github.com/jensz12/hytale-pelican",
-    "update_url": null,
+    "update_url": "https://pelican.dev/plugins/hytale-curseforge/update.json",
     "namespace": "Jensz12\\HytaleCurseForge",
     "class": "HytaleCurseForgePlugin",
     "panels": [

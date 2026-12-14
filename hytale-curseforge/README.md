@@ -1,20 +1,27 @@
 # Hytale CurseForge
 
-A [Pelican Panel](https://pelican.dev) plugin to browse, install, update and remove [Hytale mods from CurseForge](https://www.curseforge.com/hytale) from the server's page in the panel.
+A [Pelican Panel](https://pelican.dev) plugin to browse, install, update and remove [Hytale mods from CurseForge](https://www.curseforge.com/hytale) from a server's page in the panel. It works with a stock Pelican install: Wings needs no changes.
 
 ## Features
 
-- Browse and search the Hytale mods on CurseForge, most popular first
-- Install the latest file with one click, or pick a specific file from the versions list
-- See which mods are installed, update them when a newer file is out, and uninstall them
-- Warns when a mod needs other mods that are not installed yet
-- Respects authors who only allow downloads through CurseForge: those mods link to their CurseForge page instead
+- **Browse mods:** search CurseForge's Hytale mods in a card grid, sort them (relevance, popularity, downloads, recently updated, newest, name), filter by category and choose how many to show per page. Installed mods are marked, with a badge when an update is out.
+- **Mod details:** the full description, screenshots, categories, and every version with its own install button.
+- **Installed mods:** every `.jar` and `.zip` in the mods folder, including mods you uploaded yourself, matched to CurseForge by its file fingerprint. Shows the installed and latest version, filters on "update available", "up to date" and "not found on CurseForge", and offers update, "update all" and delete.
+- Installing a newer version removes the old file, so two versions of a mod are never loaded together.
+- Warns when a mod needs other mods that aren't installed yet.
+- Respects authors who only allow downloads through CurseForge: those mods link to their CurseForge page instead of downloading.
 
 ## Setup
 
 1. Get a CurseForge API key from the [CurseForge for Studios console](https://console.curseforge.com).
 2. Install the plugin (see below), then open **Admin → Plugins**, open the settings of **Hytale CurseForge** and enter the API key.
-3. The **Mods** page shows up for servers whose egg is named "Hytale", has the `hytale` tag or has the `curseforge_mods` feature.
+3. The **Browse mods** and **Installed mods** pages show up for servers whose egg is named "Hytale", has the `hytale` tag or has the `curseforge_mods` feature.
+
+### Install
+
+**From the panel:** in the admin area, open **Plugins**, click **Import**, upload `hytale-curseforge.zip`, then click **Install**.
+
+**By hand:** copy the `hytale-curseforge` folder into the panel's `plugins/` directory (`/var/www/pelican/plugins`, or `/var/www/html/plugins` with Docker), make `www-data` its owner, then run `php artisan p:plugin:install` (with Docker: `docker compose exec panel php artisan p:plugin:install`).
 
 ### Settings
 
@@ -22,11 +29,16 @@ A [Pelican Panel](https://pelican.dev) plugin to browse, install, update and rem
 |---|---|---|
 | CurseForge API key | `HYTALE_CURSEFORGE_API_KEY` | none, required |
 | Mods folder, relative to the server's root | `HYTALE_CURSEFORGE_MODS_FOLDER` | `Server/mods` (where the [Hytale egg](https://github.com/pelican-eggs/games-standalone/tree/main/hytale) runs the server) |
-| Hytale game ID | `HYTALE_CURSEFORGE_GAME_ID` | looked up from the API |
-| Mods class ID | `HYTALE_CURSEFORGE_CLASS_ID` | looked up from the API |
+| Largest file to identify (MB) | `HYTALE_CURSEFORGE_MAX_FINGERPRINT_SIZE` | `64` |
+| Hytale game ID on CurseForge | `HYTALE_CURSEFORGE_GAME_ID` | `70216` |
+| Mods class ID on CurseForge | `HYTALE_CURSEFORGE_CLASS_ID` | `9137` |
 
-The plugin keeps a list of the mods it installed in `.curseforge-mods.json` in the server's root. Mods added by hand are not tracked.
+### How installed mods are recognized
 
-Users need the "create files" permission on a server to see the page, and "delete files" to uninstall mods.
+CurseForge identifies a file by a fingerprint of its contents. Wings can't compute that, so the panel reads each mod file once through Pelican's normal file API, computes the fingerprint itself and remembers it until the file changes. The first visit to a server with many mods can take a moment; later visits are fast.
 
-Restart the server after installing, updating or removing mods.
+### Permissions
+
+Users need the "create files" permission on a server to see the pages, and "delete files" to delete mods.
+
+Restart the server after installing, updating or deleting mods.

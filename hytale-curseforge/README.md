@@ -1,4 +1,4 @@
-# Hytale CurseForge
+# Hytale Mod Browser
 
 A [Pelican Panel](https://pelican.dev) plugin to browse, install, update and remove [Hytale mods from CurseForge](https://www.curseforge.com/hytale) from a server's page in the panel. It works with a stock Pelican install: Wings needs no changes.
 
@@ -14,10 +14,13 @@ A [Pelican Panel](https://pelican.dev) plugin to browse, install, update and rem
 ## Setup
 
 1. Get a CurseForge API key from the [CurseForge for Studios console](https://console.curseforge.com).
-2. Install the plugin (see below), then open **Admin → Plugins**, open the settings of **Hytale CurseForge** and enter the API key.
+2. Install the plugin (see below), then open **Admin → Plugins**, open the settings of **Hytale Mod Browser** and enter the API key.
 3. The **Browse mods** and **Installed mods** pages show up for servers whose egg is named "Hytale", has the `hytale` tag or has the `curseforge_mods` feature.
 
 ### Install
+
+The plugin's id is `hytale-curseforge`, so its folder must keep that name.
+
 
 **From the panel:** in the admin area, open **Plugins**, click **Import**, upload `hytale-curseforge.zip`, then click **Install**.
 

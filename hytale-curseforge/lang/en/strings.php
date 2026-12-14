@@ -26,7 +26,7 @@ return [
 
     'page' => [
         'not_configured' => 'CurseForge is not set up yet',
-        'not_configured_body' => 'An administrator has to add a CurseForge API key in the settings of the "Hytale CurseForge" plugin (Admin → Plugins).',
+        'not_configured_body' => 'An administrator has to add a CurseForge API key in the settings of the "Hytale Mod Browser" plugin (Admin → Plugins).',
         'search' => 'Search mods',
         'sort' => 'Sort by',
         'by_author' => 'by :author',

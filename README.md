@@ -4,7 +4,7 @@
 
 | Plugin | Description |
 |---|---|
-| [Hytale CurseForge](hytale-curseforge) | Browse, install, update and remove Hytale mods from CurseForge, and recognize mods already on the server |
+| [Hytale Mod Browser](hytale-curseforge) | Browse, install, update and remove Hytale mods from CurseForge, and recognize mods already on the server |
 
 ## Installing a plugin
 

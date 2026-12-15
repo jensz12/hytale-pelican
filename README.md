@@ -4,6 +4,8 @@ Yes this is made with AI, because i wanted it, it didnt exsist for Pelican, and 
 
 A [Pelican Panel](https://pelican.dev) plugin to browse, install, update and remove [Hytale mods from CurseForge](https://www.curseforge.com/hytale) from a server's page in the panel. It works with a stock Pelican install: Wings needs no changes.
 
+> **Design credit:** the look of the Mods page is based on [pelican-modpackmanager](https://github.com/cosmii02/pelican-modpackmanager) by [cosmii02](https://github.com/cosmii02), released under the MIT licence. Thank you! The code here was written separately; none was copied from it.
+
 ## Features
 
 Everything is on one **Mods** page in the server's menu:

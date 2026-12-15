@@ -1,0 +1,84 @@
+name: Release
+
+# Builds the plugin zip and publishes it as a GitHub release whenever plugin.json gets a new version.
+# The hub (pelican.dev/plugins) still needs the zip uploaded by hand; it serves the update.json panels read.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read plugin.json
+        id: plugin
+        run: |
+          set -euo pipefail
+          id="$(jq -er '.id' plugin.json)"
+          version="$(jq -er '.version' plugin.json)"
+          if [ "$id" != "hytale-curseforge" ]; then
+            echo "::error::plugin.json id is '$id', expected 'hytale-curseforge'"; exit 1
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::plugin.json version '$version' is not a semantic version"; exit 1
+          fi
+          if jq -e 'has("meta")' plugin.json > /dev/null; then
+            echo "::error::Remove the meta block from plugin.json before releasing"; exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Skip versions that are already released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.plugin.outputs.tag }}" > /dev/null 2>&1; then
+            echo "Release ${{ steps.plugin.outputs.tag }} exists already: raise the version in plugin.json to release again."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check PHP syntax
+        if: steps.check.outputs.skip == 'false'
+        run: find src lang config -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Build zip
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          id="${{ steps.plugin.outputs.id }}"
+          rm -rf build && mkdir -p "build/$id"
+          # Only the plugin's own files: Pelican needs plugin.json inside a folder named after the id.
+          for path in plugin.json README.md LICENSE config lang resources src database; do
+            if [ -e "$path" ]; then cp -r "$path" "build/$id/"; fi
+          done
+          (cd build && zip -qrX "../$id.zip" "$id" -x '*.DS_Store')
+          unzip -l "$id.zip"
+          unzip -l "$id.zip" | grep -q "$id/plugin.json"
+
+      - name: Publish release
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.plugin.outputs.tag }}" "${{ steps.plugin.outputs.id }}.zip" \
+            --title "${{ steps.plugin.outputs.tag }}" \
+            --target "${{ github.sha }}" \
+            --generate-notes \
+            --latest

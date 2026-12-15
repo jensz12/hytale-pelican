@@ -7,6 +7,7 @@ use App\Repositories\Daemon\DaemonFileRepository;
 use Exception;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
+use Jensz12\HytaleCurseForge\Exceptions\NodeRefusedDownloadException;
 use Jensz12\HytaleCurseForge\Support\CurseForgeFingerprint;
 
 /**
@@ -230,9 +231,10 @@ class ModFolderService
                 ])
                 ->throw();
         } catch (Exception $exception) {
-            // A slow download can outlive our request but still finish on the node.
+            // A slow download can outlive our request (or a proxy's timeout) but still finish on the node.
             if ($nameWasTaken || !$this->fileExists($server, $filename)) {
-                throw $exception;
+                // When the node answered, pass on its reason, such as remote downloads being turned off.
+                throw $exception instanceof RequestException ? NodeRefusedDownloadException::from($exception) : $exception;
             }
         }
 

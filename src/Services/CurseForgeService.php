@@ -112,11 +112,16 @@ class CurseForgeService
             'name' => (string) ($mod['name'] ?? ''),
             'summary' => (string) ($mod['summary'] ?? ''),
             'logo' => $mod['logo']['thumbnailUrl'] ?? $mod['logo']['url'] ?? null,
+            'logo_large' => $mod['logo']['url'] ?? $mod['logo']['thumbnailUrl'] ?? null,
             'author' => (string) ($author['name'] ?? ''),
             'author_url' => $author['url'] ?? null,
             'downloads' => (int) ($mod['downloadCount'] ?? 0),
             'categories' => array_values(array_filter(array_column($mod['categories'] ?? [], 'name'))),
-            'screenshots' => array_values(array_filter(array_map(fn ($shot) => $shot['url'] ?? null, $mod['screenshots'] ?? []))),
+            'screenshots' => array_values(array_filter(array_map(fn ($shot) => isset($shot['url']) ? [
+                'url' => (string) $shot['url'],
+                'thumbnail' => (string) ($shot['thumbnailUrl'] ?? $shot['url']),
+                'title' => (string) ($shot['title'] ?? ''),
+            ] : null, $mod['screenshots'] ?? []))),
             'date_created' => $mod['dateCreated'] ?? null,
             'date_modified' => $mod['dateModified'] ?? null,
             'url' => $mod['links']['websiteUrl'] ?? null,
@@ -148,8 +153,11 @@ class CurseForgeService
         }, []);
     }
 
-    /** @return array{data: array<int, array<string, mixed>>, total: int} */
-    public function searchMods(int $page, int $perPage, ?string $search = null, ?string $sort = null, ?int $categoryId = null): array
+    /**
+     * @param  array<int, int>  $categoryIds  at most 10
+     * @return array{data: array<int, array<string, mixed>>, total: int}
+     */
+    public function searchMods(int $page, int $perPage, ?string $search = null, ?string $sort = null, array $categoryIds = []): array
     {
         $empty = ['data' => [], 'total' => 0];
 
@@ -163,7 +171,7 @@ class CurseForgeService
         $query = array_filter([
             'gameId' => $this->getGameId(),
             'classId' => $this->getModsClassId(),
-            'categoryId' => $categoryId,
+            'categoryIds' => $categoryIds ? json_encode(array_values(array_slice($categoryIds, 0, 10)), JSON_THROW_ON_ERROR) : null,
             'searchFilter' => $search ?: null,
             'index' => $index,
             'pageSize' => $perPage,
